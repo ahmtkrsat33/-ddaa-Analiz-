@@ -60,7 +60,7 @@ module.exports = async function handler(req, res) {
   const key = process.env.API_FOOTBALL_KEY;
   if (!key) return res.status(503).json({ error: "PROVIDER_NOT_CONFIGURED", message: "API_FOOTBALL_KEY ayarlanmamış." });
   const id = String(req.query.id || "");
-  if (!/^\\d+$/.test(id)) return res.status(400).json({ error: "INVALID_FIXTURE_ID", message: "Geçerli bir maç numarası gerekli." });
+  if (!/^[0-9]+$/.test(id)) return res.status(400).json({ error: "INVALID_FIXTURE_ID", message: "Geçerli bir maç numarası gerekli." });
 
   try {
     const found = await provider("/fixtures?id=" + encodeURIComponent(id), key);
