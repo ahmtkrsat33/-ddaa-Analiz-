@@ -87,6 +87,9 @@ document.getElementById('matches').addEventListener('click',e=>{const b=e.target
 document.getElementById('matchDetails').addEventListener('click',e=>{if(e.target.id==='closeDetails')document.getElementById('matchDetails').hidden=true;});
 let fixtureCache=[];let activeLeague='all';let oddsCursor=0;
 const oddsCache=Object.create(null);
+const ODDS_CACHE_KEY='iddaa-analiz-odds-cache-v1';
+const CACHE_DATE=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+try{const saved=JSON.parse(localStorage.getItem(ODDS_CACHE_KEY)||'null');if(saved&&saved.date===CACHE_DATE&&Date.now()-saved.savedAt<30*60*1000&&saved.data){Object.keys(saved.data).forEach(k=>oddsCache[k]={...saved.data[k],_cached:true});}}catch{}
 function statusLabel(m){
  const s=String(m.status||'').toUpperCase();
  if(['1H','2H','HT','ET','BT','P','LIVE','INT'].includes(s))return {label:s==='HT'?'İlk Yarı':s==='1H'?'1. Yarı':s==='2H'?'2. Yarı':s==='ET'?'Uzatma':s==='P'?'Penaltılar':s==='LIVE'?'Canlı':s==='INT'?'Durduruldu':s==='BT'?'Devre Arası':s,live:true};
@@ -113,16 +116,17 @@ function renderFixtureRows(){
   const extraMarkup=o&&!o.loading?'<div class="fixture-extra-markets">'+market('2.5 Üst',o.overUnder25?.over)+market('2.5 Alt',o.overUnder25?.under)+market('KG Var',o.bothTeamsScore?.yes)+market('1X',o.doubleChance?.homeDraw)+'</div>':'';
   const trackOptions=o&&!o.loading?[['matchResult','home','1',o.matchResult?.home],['matchResult','draw','X',o.matchResult?.draw],['matchResult','away','2',o.matchResult?.away],['overUnder25','over','2.5 Üst',o.overUnder25?.over],['overUnder25','under','2.5 Alt',o.overUnder25?.under],['bothTeamsScore','yes','KG Var',o.bothTeamsScore?.yes],['doubleChance','homeDraw','1X',o.doubleChance?.homeDraw]].filter(x=>x[3]).map(x=>{const payload=encodeURIComponent(JSON.stringify({fixtureId:String(m.id),home:m.home,away:m.away,league:m.league,date:m.date,market:x[0],selection:x[1],label:x[2],odd:Number(x[3])}));return '<button class="secondary" data-track="'+payload+'">Arşive kaydet · '+x[2]+' '+escapeHTML(x[3])+'</button><button data-coupon="'+payload+'">Kupona ekle</button>';}).join(''):'';
   const trackMarkup=trackOptions?'<div class="fixture-bottom" style="padding-top:0"><small>Gerçek oranlı seçimi arşive kaydet veya kupona ekle:</small><div class="fixture-actions">'+trackOptions+'</div></div>':'';
-  return '<article class="fixture-card"><div class="fixture-league"><span><strong>'+escapeHTML(m.league)+'</strong> · '+escapeHTML(m.country)+'</span><span>'+ (m.round?escapeHTML(m.round):'FUTBOL')+'</span></div><div class="fixture-main"><div class="fixture-clock"><strong class="'+(st.live?'fixture-live':'')+'">'+(st.live?escapeHTML(liveClock):time)+'</strong><small>'+escapeHTML(st.label)+'</small></div><div class="fixture-teams"><div class="fixture-team"><span>'+escapeHTML(m.home)+'</span></div><div class="fixture-team"><span>'+escapeHTML(m.away)+'</span></div></div><div class="fixture-score-wrap">'+score+'<div class="fixture-status">'+(st.live?'CANLI SKOR':'MAÇ SAATİ · TR')+'</div></div><div class="fixture-markets">'+oddsMarkup+'</div></div>'+extraMarkup+'<div class="fixture-bottom"><small class="odds-note">'+(o?.loading?'Oranlar yükleniyor…':o?.note?escapeHTML(o.note):o?'Oran kaynağı: API-Football':'Oran verisi bekleniyor…')+'</small><div class="fixture-actions"><button class="secondary" data-detail="'+encodeURIComponent(m.id)+'">Detaylı analiz</button></div></div>'+trackMarkup+'</article>';
+  return '<article class="fixture-card"><div class="fixture-league"><span><strong>'+escapeHTML(m.league)+'</strong> · '+escapeHTML(m.country)+'</span><span>'+ (m.round?escapeHTML(m.round):'FUTBOL')+'</span></div><div class="fixture-main"><div class="fixture-clock"><strong class="'+(st.live?'fixture-live':'')+'">'+(st.live?escapeHTML(liveClock):time)+'</strong><small>'+escapeHTML(st.label)+'</small></div><div class="fixture-teams"><div class="fixture-team"><span>'+escapeHTML(m.home)+'</span></div><div class="fixture-team"><span>'+escapeHTML(m.away)+'</span></div></div><div class="fixture-score-wrap">'+score+'<div class="fixture-status">'+(st.live?'CANLI SKOR':'MAÇ SAATİ · TR')+'</div></div><div class="fixture-markets">'+oddsMarkup+'</div></div>'+extraMarkup+'<div class="fixture-bottom"><small class="odds-note">'+(o?.loading?'Oranlar yükleniyor…':o?.note?escapeHTML(o.note):o?._cached?'Önbellekteki son gerçek oran · 30 dk içinde yenilenir':o?'Oran kaynağı: API-Football':'Oran verisi bekleniyor…')+'</small><div class="fixture-actions"><button class="secondary" data-detail="'+encodeURIComponent(m.id)+'">Detaylı analiz</button></div></div>'+trackMarkup+'</article>';
  }).join('')+'</div>';
 }
 async function loadOddsForFixtures(items){
- const targets=items.slice(oddsCursor,oddsCursor+8);oddsCursor+=targets.length;const more=document.getElementById('loadMoreOdds');if(more)more.style.display=oddsCursor<items.length?'inline-block':'none';
+ const batch=items.slice(oddsCursor,oddsCursor+8);oddsCursor+=batch.length;const targets=batch.filter(m=>!oddsCache[m.id]);const more=document.getElementById('loadMoreOdds');if(more)more.style.display=oddsCursor<items.length?'inline-block':'none';
  await Promise.all(targets.map(async m=>{
   oddsCache[m.id]={loading:true};
   try{const r=await fetch('/api/odds?id='+encodeURIComponent(m.id));const d=await r.json();if(r.ok&&d.odds)oddsCache[m.id]=d.odds;else oddsCache[m.id]={matchResult:{home:null,draw:null,away:null},bookmaker:null,note:d.note||'Bu maç için oran bulunamadı.'};}
   catch{oddsCache[m.id]={matchResult:{home:null,draw:null,away:null},bookmaker:null,note:'Oran servisine ulaşılamadı.'};}
  }));
+ try{localStorage.setItem(ODDS_CACHE_KEY,JSON.stringify({date:CACHE_DATE,savedAt:Date.now(),data:oddsCache}));}catch{}
  renderFixtureRows();
 }
 document.getElementById('leagueFilter').addEventListener('change',e=>{activeLeague=e.target.value;renderFixtureRows();});
@@ -136,7 +140,7 @@ async function loadFixtures(){
   if(!res.ok)throw new Error(data.message||'Veri sağlayıcısı yanıt vermedi.');
   const finishedStatuses=new Set(['FT','AET','PEN','AWD','WO']);
   const games=(data.fixtures||[]).filter(m=>!finishedStatuses.has(String(m.status||'').toUpperCase()));
-  fixtureCache=games;oddsCursor=0;Object.keys(oddsCache).forEach(k=>delete oddsCache[k]);
+  fixtureCache=games;oddsCursor=0;
   try{localStorage.setItem('iddaa-analiz-fixtures-cache-v1',JSON.stringify({date,fixtures:games,savedAt:data.fetchedAt}));}catch{}
   status.textContent='API-Football · '+games.length+' gerçek karşılaşma · Son kontrol: '+new Date(data.fetchedAt).toLocaleTimeString('tr-TR');
   document.getElementById('liveDataMetric').textContent='Bağlı';document.getElementById('liveDataNote').textContent=games.length+' gerçek karşılaşma alındı';
