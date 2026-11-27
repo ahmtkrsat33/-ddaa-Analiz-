@@ -2,24 +2,30 @@
 
 Türkçe, mobil uyumlu futbol istatistik ve maç analiz paneli.
 
-## İlk sürüm
-- Koyu temalı, responsive maç merkezi arayüzü
-- Günün En Güçlü 5 Seçeneği kartları
-- Maç listesi ve takım/lig arama alanı
-- Analiz yaklaşımı ve sorumlu oyun bilgilendirmesi
-- Statik HTML/CSS/JavaScript; derleme adımı gerektirmez
+## Mevcut özellikler
+- Koyu temalı, mobil uyumlu analiz arayüzü
+- Günün En Güçlü 5 alanı (şimdilik yalnızca örnek arayüz verisi)
+- Kupon taslağı: toplam oran ve olası brüt dönüş hesabı
+- Beklenen değer (EV), adil oran ve ima edilen olasılık hesaplayıcısı
+- API-Football için sunucu taraflı günlük fikstür endpointi
+- API anahtarı yoksa canlı veri olmadığını açıkça belirten durum ekranı
 
-## Çalıştırma
-`index.html` dosyasını tarayıcıda açabilir veya GitHub deposunu Vercel'e bağlayarak yayınlayabilirsin.
+## Canlı fikstürü etkinleştirme
+1. API-Football hesabı açıp API anahtarı al: https://www.api-football.com/pricing/
+2. Vercel projesinde **Settings → Environment Variables** bölümüne git.
+3. `API_FOOTBALL_KEY` adında değişken oluştur ve anahtarı değer olarak gir.
+4. Production ortamını seçip kaydet; ardından yeni deployment oluştur veya `main` dalına yeni commit gönder.
+
+API anahtarı yalnızca sunucu tarafındaki `/api/fixtures` fonksiyonunda kullanılır; tarayıcıya gönderilmez. Endpoint `date=YYYY-MM-DD` parametresi kabul eder ve saatleri Europe/Istanbul zaman diliminde ister. Yanıtlar kısa süreli önbelleğe alınır.
 
 ## Önemli veri notu
-Şu an ekrandaki karşılaşmalar, oranlar ve olasılıklar yalnızca arayüz prototipini göstermek için hazırlanmış örnek verilerdir. Canlı fikstür/oran sağlayıcısı ve doğrulanmış istatistik verisi henüz bağlı değildir. Gerçek tahmin gibi sunulamaz.
+Canlı fikstür API anahtarı ve sağlayıcı paket kapsamı gerektirir. Liglerin veri kapsamı değişebilir. Canlı oranlar, xG ve detaylı istatistikler henüz bu sürüme bağlanmış değildir. Günün 5 seçeneği alanındaki yüzdeler ve oranlar örnek veridir; gerçek tahmin veya bahis önerisi değildir.
 
 ## Yol haritası
-1. Lisanslı/güvenilir canlı fikstür ve oran verisi entegrasyonu
-2. Takım formu (son 5–10 maç), iç/dış saha ve gol istatistikleri
-3. Olasılık modeli, adil oran ve beklenen değer hesaplaması
-4. Günün 5 seçeneğinin veri kalitesi ve belirsizlikle sıralanması
-5. Kupon oluşturucu, tahmin arşivi ve sonuç takibi
+1. API-Football anahtarıyla fikstürü etkinleştirmek ve lig kapsamını doğrulamak
+2. Takım formu, iç/dış saha ve gol istatistikleri
+3. Şeffaf olasılık modeli, adil oran ve beklenen değer
+4. Veri kalitesi, belirsizlik ve tahmin arşivi
+5. Sonuç takibi ve geçmiş performans raporu
 
-Tahminler olasılıksaldır; kesin kazanç veya garanti vaat edilmez.
+Tahminler olasılıksaldır; kesin kazanç veya garanti vaat edilmez. Sorumlu karar ver.
