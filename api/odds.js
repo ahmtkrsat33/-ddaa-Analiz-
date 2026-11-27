@@ -28,9 +28,9 @@ module.exports=async function handler(req,res){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isInteger(page)||page<1||page>50)return res.status(400).json({error:"INVALID_QUERY",note:"Tarih YYYY-MM-DD ve sayfa 1-50 arasında olmalı."});
  try{
   const result=await get("/odds?date="+encodeURIComponent(date)+"&timezone=Europe%2FIstanbul&page="+page,key);
-  if(result.error)return res.status(200).json({date,page,oddsByFixture:{},pages:Number(result.paging?.total)||1,providerError:result.error,quotaExceeded:result.error==="REQUEST_QUOTA_EXCEEDED",note:result.error==="REQUEST_QUOTA_EXCEEDED"?"API-Football istek kotası dolu. Kota yenilenmeden gerçek oran alınamaz.":"Oran sağlayıcısı isteği reddetti veya yanıt veremedi."});
+  if(result.error){res.setHeader("Cache-Control","no-store");return res.status(200).json({date,page,oddsByFixture:{},pages:Number(result.paging?.total)||1,providerError:result.error,quotaExceeded:result.error==="REQUEST_QUOTA_EXCEEDED",note:result.error==="REQUEST_QUOTA_EXCEEDED"?"API-Football istek kotası dolu. Kota yenilenmeden gerçek oran alınamaz.":"Oran sağlayıcısı isteği reddetti veya yanıt veremedi."});}
   const oddsByFixture={};
   for(const row of result.rows){const id=String(row.fixture?.id||"");if(!id)continue;const odds=normalize([row]);if(odds)oddsByFixture[id]=odds;}
   return res.status(200).json({date,page,pages:Number(result.paging?.total)||1,count:result.rows.length,oddsByFixture,provider:"API-Football",fetchedAt:new Date().toISOString(),note:"Oranlar tarih bazında toplu sorgudan alınır; kapsam lig ve maç bazında değişebilir."});
- }catch(error){console.error("Odds lookup failed",String(error?.message||"provider error").slice(0,160));return res.status(200).json({date,page,oddsByFixture:{},pages:1,providerError:"UPSTREAM_UNAVAILABLE",note:"Oran sağlayıcısına şu anda ulaşılamıyor."});}
+ }catch(error){res.setHeader("Cache-Control","no-store");console.error("Odds lookup failed",String(error?.message||"provider error").slice(0,160));return res.status(200).json({date,page,oddsByFixture:{},pages:1,providerError:"UPSTREAM_UNAVAILABLE",note:"Oran sağlayıcısına şu anda ulaşılamıyor."});}
 };
