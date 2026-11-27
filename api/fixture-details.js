@@ -73,12 +73,15 @@ module.exports = async function handler(req, res) {
     const awayPath = "/fixtures?team=" + awayId + "&last=5" + (season ? "&season=" + season : "");
     const recentResults = await Promise.allSettled([
       provider(homePath, key),
-      provider(awayPath, key)
+      provider(awayPath, key),
+      provider("/predictions?fixture=" + encodeURIComponent(id), key)
     ]);
     const homeRecent = recentResults[0].status === "fulfilled" ? recentResults[0].value : [];
     const awayRecent = recentResults[1].status === "fulfilled" ? recentResults[1].value : [];
+    const predictionRows = recentResults[2].status === "fulfilled" ? recentResults[2].value : [];
+    const predictionSource = predictionRows[0] || null;
     if (recentResults.some(x => x.status === "rejected")) {
-      console.error("Recent team form unavailable", recentResults.filter(x => x.status === "rejected").map(x => String(x.reason && x.reason.message || "provider error")));
+      console.error("Optional match data unavailable", recentResults.filter(x => x.status === "rejected").map(x => String(x.reason && x.reason.message || "provider error")));
     }
     return res.status(200).json({
       provider: "API-Football",
@@ -102,6 +105,16 @@ module.exports = async function handler(req, res) {
         away: awayRecent.length ? summarizeTeam(awayRecent, awayId) : emptyForm()
       },
       formAvailable: Boolean(homeRecent.length || awayRecent.length),
+      prediction: predictionSource ? {
+        advice: predictionSource.predictions && predictionSource.predictions.advice || null,
+        winner: predictionSource.predictions && predictionSource.predictions.winner ? predictionSource.predictions.winner.name : null,
+        winOrDraw: predictionSource.predictions && predictionSource.predictions.win_or_draw || null,
+        underOver: predictionSource.predictions && predictionSource.predictions.under_over || null,
+        goalsHome: predictionSource.predictions && predictionSource.predictions.goals ? predictionSource.predictions.goals.home : null,
+        goalsAway: predictionSource.predictions && predictionSource.predictions.goals ? predictionSource.predictions.goals.away : null,
+        percent: predictionSource.predictions && predictionSource.predictions.percent || null,
+        comparison: predictionSource.comparison || null
+      } : null,
       sampleNote: "Form verileri API-Football son 5 kayıt sorgusundan alınır. Sağlayıcı kapsamı sınırlıysa form bölümü boş kalabilir."
     });
   } catch (error) {
