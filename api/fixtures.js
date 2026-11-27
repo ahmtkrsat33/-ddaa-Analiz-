@@ -55,6 +55,8 @@ module.exports = async function handler(req, res) {
       id: item.fixture && item.fixture.id,
       date: item.fixture && item.fixture.date,
       status: item.fixture && item.fixture.status ? item.fixture.status.short : "—",
+      elapsed: item.fixture && item.fixture.status ? item.fixture.status.elapsed : null,
+      round: item.league ? item.league.round : null,
       country: item.league ? item.league.country : "",
       league: item.league ? item.league.name : "",
       home: item.teams && item.teams.home ? item.teams.home.name : "Ev sahibi",
