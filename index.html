@@ -127,7 +127,39 @@ async function loadOddsForFixtures(items){
 }
 document.getElementById('leagueFilter').addEventListener('change',e=>{activeLeague=e.target.value;renderFixtureRows();});
 document.getElementById('search').addEventListener('input',renderFixtureRows);
-async function loadFixtures(){const box=document.getElementById('matches'),status=document.getElementById('fixtureStatus');status.textContent='Fikstür sağlayıcısına bağlanılıyor…';box.innerHTML='<div class="empty">Veriler yükleniyor…</div>';try{const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());const res=await fetch('/api/fixtures?date='+date);const data=await res.json();if(!res.ok)throw new Error(data.message||'Veri sağlayıcısı yanıt vermedi.');const allGames=data.fixtures||[];const finishedStatuses=new Set(['FT','AET','PEN','AWD','WO']);const games=allGames.filter(m=>!finishedStatuses.has(String(m.status||'').toUpperCase()));status.textContent='API-Football · '+games.length+' oynanmamış / canlı karşılaşma · Bitmiş maçlar gizlendi · Son kontrol: '+new Date(data.fetchedAt).toLocaleTimeString('tr-TR');document.getElementById('liveDataMetric').textContent='Bağlı';document.getElementById('liveDataNote').textContent=games.length+' gerçek karşılaşma alındı';if(!games.length){fixtureCache=[];box.innerHTML='<div class="empty">Gösterilecek oynanmamış veya canlı maç bulunamadı. Tamamlanmış karşılaşmalar otomatik gizlenir.</div>';return;}fixtureCache=games;oddsCursor=0;Object.keys(oddsCache).forEach(k=>delete oddsCache[k]);activeLeague='all';const leagueSelect=document.getElementById('leagueFilter');leagueSelect.innerHTML='<option value="all">Tüm ligler ('+games.length+')</option>'+[...new Set(games.map(m=>m.league))].sort((a,b)=>a.localeCompare(b,'tr')).map(l=>'<option value="'+escapeHTML(l)+'">'+escapeHTML(l)+'</option>').join('');renderFixtureRows();loadOddsForFixtures(games);}catch(err){status.textContent='Canlı veri şu anda kullanılamıyor';document.getElementById('liveDataMetric').textContent='Kesinti';document.getElementById('liveDataNote').textContent='Sağlayıcı bağlantısı kontrol edilmeli';box.innerHTML='<div class="empty">'+err.message+'<br><br><span class="muted">Vercel ortam değişkenlerine API_FOOTBALL_KEY eklenince bağlantı açılacak. Örnek maç gösterilmiyor.</span></div>';}}
+async function loadFixtures(){
+ const box=document.getElementById('matches'),status=document.getElementById('fixtureStatus');
+ const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ status.textContent='Fikstür sağlayıcısına bağlanılıyor…';box.innerHTML='<div class="empty">Gerçek fikstür verileri yükleniyor…</div>';
+ try{
+  const res=await fetch('/api/fixtures?date='+date);const data=await res.json();
+  if(!res.ok)throw new Error(data.message||'Veri sağlayıcısı yanıt vermedi.');
+  const finishedStatuses=new Set(['FT','AET','PEN','AWD','WO']);
+  const games=(data.fixtures||[]).filter(m=>!finishedStatuses.has(String(m.status||'').toUpperCase()));
+  fixtureCache=games;oddsCursor=0;Object.keys(oddsCache).forEach(k=>delete oddsCache[k]);
+  try{localStorage.setItem('iddaa-analiz-fixtures-cache-v1',JSON.stringify({date,fixtures:games,savedAt:data.fetchedAt}));}catch{}
+  status.textContent='API-Football · '+games.length+' gerçek karşılaşma · Son kontrol: '+new Date(data.fetchedAt).toLocaleTimeString('tr-TR');
+  document.getElementById('liveDataMetric').textContent='Bağlı';document.getElementById('liveDataNote').textContent=games.length+' gerçek karşılaşma alındı';
+  if(!games.length){box.innerHTML='<div class="empty">Bu tarih için sağlayıcıda oynanmamış veya canlı karşılaşma bulunamadı.</div>';return;}
+  activeLeague='all';const leagueSelect=document.getElementById('leagueFilter');
+  leagueSelect.innerHTML='<option value="all">Tüm ligler ('+games.length+')</option>'+[...new Set(games.map(m=>m.league))].sort((a,b)=>a.localeCompare(b,'tr')).map(l=>'<option value="'+escapeHTML(l)+'">'+escapeHTML(l)+'</option>').join('');
+  renderFixtureRows();loadOddsForFixtures(games);
+ }catch(err){
+  let cached=null;try{cached=JSON.parse(localStorage.getItem('iddaa-analiz-fixtures-cache-v1')||'null');}catch{}
+  if(cached&&cached.date===date&&Array.isArray(cached.fixtures)&&cached.fixtures.length){
+   fixtureCache=cached.fixtures;oddsCursor=0;activeLeague='all';
+   const leagueSelect=document.getElementById('leagueFilter');
+   leagueSelect.innerHTML='<option value="all">Önbellekteki tüm ligler ('+fixtureCache.length+')</option>'+[...new Set(fixtureCache.map(m=>m.league))].sort((a,b)=>a.localeCompare(b,'tr')).map(l=>'<option value="'+escapeHTML(l)+'">'+escapeHTML(l)+'</option>').join('');
+   status.textContent='ÖNBELLEK · Sağlayıcıya ulaşılamadı · Son başarılı kayıt: '+new Date(cached.savedAt||Date.now()).toLocaleTimeString('tr-TR');
+   document.getElementById('liveDataMetric').textContent='Önbellek';document.getElementById('liveDataNote').textContent='Son kayıtlı gerçek fikstür gösteriliyor';
+   renderFixtureRows();loadOddsForFixtures(fixtureCache);
+  }else{
+   status.textContent='Canlı veri şu anda kullanılamıyor';
+   document.getElementById('liveDataMetric').textContent='Kesinti';document.getElementById('liveDataNote').textContent='API-Football kota/plan sınırı veya bağlantı hatası';
+   box.innerHTML='<div class="empty">'+escapeHTML(err.message)+'<br><br><span class="muted">Demo maç veya sahte oran gösterilmiyor. Sağlayıcının istek kotası yenilendiğinde gerçek fikstür otomatik yüklenebilir.</span></div>';
+  }
+ }
+}
 document.getElementById('loadMoreOdds').addEventListener('click',()=>loadOddsForFixtures(fixtureCache));document.getElementById('refreshFixtures').addEventListener('click',loadFixtures);loadFixtures();
 const ARCHIVE_KEY='iddaa-analiz-archive-v1';
 let archiveItems=[];
