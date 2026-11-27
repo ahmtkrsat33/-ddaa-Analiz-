@@ -60,7 +60,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
 <section class="hero"><div class="hero-main"><div class="eyebrow">Veri odaklı futbol analizi</div><h2>Şansa değil, <span style="color:var(--green)">veriye</span> bak.</h2><p>Takım formu, gol eğilimleri ve maç istatistiklerini tek ekranda değerlendir. Her tahmin bir olasılık hesabıdır; kesin sonuç vaadi değildir.</p></div><div class="hero-side"><div class="metric-label">Canlı veri durumu</div><div class="metric" id="liveDataMetric">Kontrol</div><div class="metric-note" id="liveDataNote">Fikstür ve oran sağlayıcısı bağlantısı</div></div></section>
 <nav class="toolbar"><button class="tab active" data-tab="all">Genel Bakış</button><button class="tab" data-tab="matches">Maçlar</button><button class="tab" data-tab="archive">Tahmin Arşivim</button><button class="tab" data-tab="guide">Nasıl Çalışır?</button><span class="spacer"></span><input class="search" id="search" placeholder="Takım veya lig ara…"></nav>
 <section id="overview">
-<div class="layout"><section class="panel"><div class="section-head" style="margin-top:0"><div><h3>Maç Merkezi</h3><p>Sağlayıcıdan alınan günlük fikstür</p></div><button class="small-btn" id="refreshFixtures">Yenile</button></div><div id="fixtureStatus" class="muted" style="font-size:11px;margin-bottom:8px">Canlı veri bağlantısı kontrol ediliyor…</div><div class="fixture-filters"><input id="fixtureDate" type="date" aria-label="Maç tarihi"><select id="leagueFilter"><option value="all">Tüm ligler</option></select><select id="statusFilter"><option value="all">Tüm maçlar</option><option value="live">Canlı</option><option value="upcoming">Başlamamış</option></select></div><div id="matches"><div class="empty">Fikstür yükleniyor…</div></div><button class="small-btn" id="loadMoreOdds" style="display:none;margin-top:10px">Sonraki maçların oranlarını yükle</button><div id="matchDetails" class="detail-panel" hidden></div></section><aside class="panel"><div class="section-head" style="margin-top:0"><div><h3>Analiz Notları</h3><p>Seçim yaparken kontrol et</p></div></div><div class="insight"><strong>📊 Form tek başına yetmez</strong><p>Son maçlar kadar rakip seviyesi ve iç/dış saha ayrımı da önemlidir.</p></div><div class="insight"><strong>🎯 Olasılık ≠ garanti</strong><p>%80 model tahmini, seçimin kesin kazanacağı anlamına gelmez.</p></div><div class="insight"><strong>💡 Oran değerini kontrol et</strong><p>Tahmini olasılığın ima ettiği adil oran ile piyasadaki oranı karşılaştır.</p></div><div class="tool-card" style="margin-top:12px"><h4>Hızlı değer hesaplayıcı</h4><label class="muted">Tahmini olasılık (%)</label><input id="probInput" type="number" min="1" max="99" placeholder="Olasılık gir"><label class="muted">Piyasa oranı</label><input id="oddInput" type="number" min="1.01" step=".01" placeholder="Oran gir"><div class="result" id="evResult">—</div><p class="muted" id="fairOdd" style="font-size:11px;margin:2px 0">Hesaplama için gerçek olasılık ve oran gir.</p></div></aside></div><section class="panel" id="archivePanel" style="margin-top:16px"><div class="section-head" style="margin-top:0"><div><h3>Tahmin Arşivim</h3><p>Gerçek oranlı seçimlerini kaydet ve maç bitince sonucu kontrol et</p></div><button class="small-btn" id="checkArchive">Sonuçları kontrol et</button></div><div class="fixture-summary" id="archiveSummary"></div><div id="archiveItems"><div class="empty">Henüz takip ettiğin seçim yok. Oranı bulunan bir maçtan seçim ekleyebilirsin.</div></div><p class="muted" style="font-size:10px;margin-bottom:0">Kayıtlar bu tarayıcıda saklanır. Tarayıcı verileri temizlenirse kayıtlar silinebilir. Sonuçlar yalnızca sağlayıcı maçı tamamlandı olarak bildirdiğinde kesinleştirilir.</p></section>
+<div class="layout"><section class="panel"><div class="section-head" style="margin-top:0"><div><h3>Maç Merkezi</h3><p>Sağlayıcıdan alınan günlük fikstür ve toplu oran akışı</p></div><button class="small-btn" id="refreshFixtures">Yenile</button></div><div id="fixtureStatus" class="muted" style="font-size:11px;margin-bottom:8px">Canlı veri bağlantısı kontrol ediliyor…</div><div class="fixture-filters"><input id="fixtureDate" type="date" aria-label="Maç tarihi"><select id="leagueFilter"><option value="all">Tüm ligler</option></select><select id="statusFilter"><option value="all">Tüm maçlar</option><option value="live">Canlı</option><option value="upcoming">Başlamamış</option></select></div><div id="matches"><div class="empty">Fikstür yükleniyor…</div></div><button class="small-btn" id="loadMoreOdds" style="display:none;margin-top:10px">Sonraki maçların oranlarını yükle</button><div id="matchDetails" class="detail-panel" hidden></div></section><aside class="panel"><div class="section-head" style="margin-top:0"><div><h3>Analiz Notları</h3><p>Seçim yaparken kontrol et</p></div></div><div class="insight"><strong>📊 Form tek başına yetmez</strong><p>Son maçlar kadar rakip seviyesi ve iç/dış saha ayrımı da önemlidir.</p></div><div class="insight"><strong>🎯 Olasılık ≠ garanti</strong><p>%80 model tahmini, seçimin kesin kazanacağı anlamına gelmez.</p></div><div class="insight"><strong>💡 Oran değerini kontrol et</strong><p>Tahmini olasılığın ima ettiği adil oran ile piyasadaki oranı karşılaştır.</p></div><div class="tool-card" style="margin-top:12px"><h4>Hızlı değer hesaplayıcı</h4><label class="muted">Tahmini olasılık (%)</label><input id="probInput" type="number" min="1" max="99" placeholder="Olasılık gir"><label class="muted">Piyasa oranı</label><input id="oddInput" type="number" min="1.01" step=".01" placeholder="Oran gir"><div class="result" id="evResult">—</div><p class="muted" id="fairOdd" style="font-size:11px;margin:2px 0">Hesaplama için gerçek olasılık ve oran gir.</p></div></aside></div><section class="panel" id="archivePanel" style="margin-top:16px"><div class="section-head" style="margin-top:0"><div><h3>Tahmin Arşivim</h3><p>Gerçek oranlı seçimlerini kaydet ve maç bitince sonucu kontrol et</p></div><button class="small-btn" id="checkArchive">Sonuçları kontrol et</button></div><div class="fixture-summary" id="archiveSummary"></div><div id="archiveItems"><div class="empty">Henüz takip ettiğin seçim yok. Oranı bulunan bir maçtan seçim ekleyebilirsin.</div></div><p class="muted" style="font-size:10px;margin-bottom:0">Kayıtlar bu tarayıcıda saklanır. Tarayıcı verileri temizlenirse kayıtlar silinebilir. Sonuçlar yalnızca sağlayıcı maçı tamamlandı olarak bildirdiğinde kesinleştirilir.</p></section>
 <div class="tool-grid"><section class="panel"><div class="section-head" style="margin-top:0"><div><h3>Kupon Taslağım</h3><p>Seçenek ekle, toplam oranı ve olası dönüşü hesapla</p></div><button class="small-btn" id="clearCoupon">Temizle</button></div><div id="couponItems"><div class="empty">Henüz seçim eklemedin.</div></div><div class="coupon-total"><span>Toplam oran</span><span id="couponOdds">1.00</span></div><label class="muted">Kupon tutarı (₺)</label><input id="stake" type="number" min="0" value="100" style="width:100%;background:#0b1220;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px;margin-top:5px"><div class="coupon-total"><span>Olası brüt dönüş</span><span id="returnValue">₺100,00</span></div><p class="muted" style="font-size:10px">Matematiksel simülasyondur; kazanç beklentisi veya bahis önerisi değildir.</p></section><section class="panel"><h3 style="margin-top:0">Olasılık ve oran rehberi</h3><div class="insight"><strong>İma edilen olasılık</strong><p>1 / oran × 100 formülüyle hesaplanır; piyasa marjı içerir.</p></div><div class="insight"><strong>Beklenen değer (EV)</strong><p>(Tahmini olasılık × oran − 1) × 100. Sonuç tahminin doğruluğuna bağlıdır.</p></div></section></div></section>
 <section id="guide" hidden class="panel"><h3>Bu panel nasıl çalışacak?</h3><p class="muted">Canlı fikstür ve oran sağlayıcısı bağlandığında maçlar güncel verilerle beslenecek. Takımların son 5–10 maç formu, ev/deplasman performansı, gol ve karşılıklı gol istatistikleri analiz edilecek.</p><p class="muted">Model; 1X2, çifte şans, 1.5/2.5 gol, karşılıklı gol, takım golü, korner, kart ve ilk yarı pazarları için olasılık üretecek. Her tahminde veri zamanı, örneklem büyüklüğü ve güven seviyesi gösterilecek.</p><div class="disclaimer">Yalnızca doğrulanmış sağlayıcı verileri gösterilir. Veri veya oran alınamadığında tahmin üretilmez; eksik değerler boş bırakılır. Olasılıklar kesin sonuç değildir.</div></section>
 
@@ -85,11 +85,11 @@ async function loadMatchDetails(id){
 }
 document.getElementById('matches').addEventListener('click',e=>{const b=e.target.closest('[data-detail]');if(b)loadMatchDetails(decodeURIComponent(b.dataset.detail));});
 document.getElementById('matchDetails').addEventListener('click',e=>{if(e.target.id==='closeDetails')document.getElementById('matchDetails').hidden=true;});
-let fixtureCache=[];let activeLeague='all';let oddsCursor=0;let oddsQuotaBlocked=false;
+let fixtureCache=[];let activeLeague='all';let oddsPage=1;let oddsTotalPages=1;let oddsQuotaBlocked=false;
 const oddsCache=Object.create(null);
 const ODDS_CACHE_KEY='iddaa-analiz-odds-cache-v1';
 const CACHE_DATE=()=>document.getElementById('fixtureDate')?.value||new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-try{const saved=JSON.parse(localStorage.getItem(ODDS_CACHE_KEY)||'null');if(saved&&saved.date===CACHE_DATE()&&Date.now()-saved.savedAt<30*60*1000&&saved.data){Object.keys(saved.data).forEach(k=>oddsCache[k]={...saved.data[k],_cached:true});}}catch{}
+try{const saved=JSON.parse(localStorage.getItem(ODDS_CACHE_KEY)||'null');if(saved&&saved.date===CACHE_DATE()&&Date.now()-saved.savedAt<3*60*60*1000&&saved.data){Object.keys(saved.data).forEach(k=>oddsCache[k]={...saved.data[k],_cached:true});oddsPage=saved.page||1;oddsTotalPages=saved.pages||1;}}catch{}
 function statusLabel(m){
  const s=String(m.status||'').toUpperCase();
  if(['1H','2H','HT','ET','BT','P','LIVE','INT'].includes(s))return {label:s==='HT'?'İlk Yarı':s==='1H'?'1. Yarı':s==='2H'?'2. Yarı':s==='ET'?'Uzatma':s==='P'?'Penaltılar':s==='LIVE'?'Canlı':s==='INT'?'Durduruldu':s==='BT'?'Devre Arası':s,live:true};
@@ -119,30 +119,40 @@ function renderFixtureRows(){
   return '<article class="fixture-card"><div class="fixture-league"><span><strong>'+escapeHTML(m.league)+'</strong> · '+escapeHTML(m.country)+'</span><span>'+ (m.round?escapeHTML(m.round):'FUTBOL')+'</span></div><div class="fixture-main"><div class="fixture-clock"><strong class="'+(st.live?'fixture-live':'')+'">'+(st.live?escapeHTML(liveClock):time)+'</strong><small>'+escapeHTML(st.label)+'</small></div><div class="fixture-teams"><div class="fixture-team"><span>'+escapeHTML(m.home)+'</span></div><div class="fixture-team"><span>'+escapeHTML(m.away)+'</span></div></div><div class="fixture-score-wrap">'+score+'<div class="fixture-status">'+(st.live?'CANLI SKOR':'MAÇ SAATİ · TR')+'</div></div><div class="fixture-markets">'+oddsMarkup+'</div></div>'+extraMarkup+'<div class="fixture-bottom"><small class="odds-note">'+(o?.loading?'Oranlar yükleniyor…':o?.note?escapeHTML(o.note):o?._cached?'Önbellekteki son gerçek oran · 30 dk içinde yenilenir':o?'Oran kaynağı: API-Football':'Oran verisi bekleniyor…')+'</small><div class="fixture-actions"><button class="secondary" data-detail="'+encodeURIComponent(m.id)+'">Detaylı analiz</button></div></div>'+trackMarkup+'</article>';
  }).join('')+'</div>';
 }
-async function loadOddsForFixtures(items){
+async function loadOddsForFixtures(items,nextPage=false){
  if(oddsQuotaBlocked)return;
- const start=oddsCursor,batch=items.slice(start,start+5);const targets=batch.filter(m=>!oddsCache[m.id]);
- const more=document.getElementById('loadMoreOdds');if(more)more.style.display=(start+batch.length<items.length)?'inline-block':'none';
- for(const m of targets){
-  oddsCache[m.id]={loading:true};renderFixtureRows();
-  try{
-   const r=await fetch('/api/odds?id='+encodeURIComponent(m.id));const d=await r.json();
-   if(d.quotaExceeded){oddsQuotaBlocked=true;oddsCache[m.id]={matchResult:{home:null,draw:null,away:null},bookmaker:null,note:'API-Football istek kotası dolu. Gerçek oranlar kota yenilenince tekrar alınabilir.'};break;}
-   if(r.ok&&d.odds)oddsCache[m.id]=d.odds;
-   else oddsCache[m.id]={matchResult:{home:null,draw:null,away:null},bookmaker:null,note:d.note||'Bu maç için sağlayıcı oran yayımlamamış.'};
-  }catch{oddsCache[m.id]={matchResult:{home:null,draw:null,away:null},bookmaker:null,note:'Oran servisine şu anda ulaşılamıyor.'};}
-  await new Promise(resolve=>setTimeout(resolve,250));
+ if(nextPage)oddsPage=Math.min(oddsPage+1,oddsTotalPages);
+ const more=document.getElementById('loadMoreOdds');
+ if(more){more.disabled=true;more.textContent='Oranlar yükleniyor…';}
+ document.getElementById('fixtureStatus').textContent='Günlük oran listesi sağlayıcıdan alınıyor…';
+ try{
+  const response=await fetch('/api/odds?date='+encodeURIComponent(CACHE_DATE())+'&page='+oddsPage);
+  const data=await response.json();
+  if(data.quotaExceeded){
+   oddsQuotaBlocked=true;
+   items.forEach(m=>{if(!oddsCache[m.id])oddsCache[m.id]={matchResult:{home:null,draw:null,away:null},note:'API-Football istek kotası dolu. Kota yenilenmeden oran verisi alınamaz.'};});
+   document.getElementById('fixtureStatus').textContent='Oran sağlayıcısı günlük istek kotasını doldurmuş; yeni sorgular durduruldu.';
+  }else if(!response.ok)throw new Error(data.note||'Toplu oran verisi alınamadı.');
+  else{
+   oddsTotalPages=Number(data.pages)||1;
+   const map=data.oddsByFixture||{};
+   Object.entries(map).forEach(([id,odds])=>{oddsCache[id]=odds||{matchResult:{home:null,draw:null,away:null},note:'Bu maç için sağlayıcı oran yayımlamamış.'};});
+   items.forEach(m=>{if(!oddsCache[m.id])oddsCache[m.id]={matchResult:{home:null,draw:null,away:null},note:'Bu maçın oranı henüz kontrol edilen sayfalarda bulunamadı.'};});
+   document.getElementById('fixtureStatus').textContent='API-Football · Oran sayfası '+oddsPage+'/'+oddsTotalPages+' · '+Object.keys(map).length+' maç için gerçek oran kaydı';
+  }
+  try{localStorage.setItem(ODDS_CACHE_KEY,JSON.stringify({date:CACHE_DATE(),savedAt:Date.now(),data:oddsCache,page:oddsPage,pages:oddsTotalPages}));}catch{}
+ }catch(error){
+  document.getElementById('fixtureStatus').textContent='Oran verisi alınamadı: '+error.message;
  }
- oddsCursor=start+batch.length;
- try{localStorage.setItem(ODDS_CACHE_KEY,JSON.stringify({date:CACHE_DATE(),savedAt:Date.now(),data:oddsCache}));}catch{}
- if(more){more.style.display=!oddsQuotaBlocked&&oddsCursor<items.length?'inline-block':'none';if(oddsQuotaBlocked)more.textContent='Oran kotası dolu · Daha sonra tekrar dene';}
+ if(more){more.disabled=false;more.textContent=oddsQuotaBlocked?'Oran kotası dolu':oddsPage<oddsTotalPages?'Diğer oran sayfasını yükle':'Oran sayfaları tamamlandı';more.style.display=!oddsQuotaBlocked&&oddsPage<oddsTotalPages?'inline-block':'none';}
  renderFixtureRows();
 }
+
 document.getElementById('leagueFilter').addEventListener('change',e=>{activeLeague=e.target.value;renderFixtureRows();});document.getElementById('statusFilter').addEventListener('change',renderFixtureRows);
 document.getElementById('search').addEventListener('input',renderFixtureRows);
 async function loadFixtures(){
  const box=document.getElementById('matches'),status=document.getElementById('fixtureStatus');
- Object.keys(oddsCache).forEach(k=>{if(oddsCache[k]?.note)delete oddsCache[k];});oddsQuotaBlocked=false;oddsCursor=0;
+ Object.keys(oddsCache).forEach(k=>{if(oddsCache[k]?.note)delete oddsCache[k];});oddsQuotaBlocked=false;oddsPage=1;oddsTotalPages=1;
  const date=document.getElementById('fixtureDate').value||new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  status.textContent='Fikstür sağlayıcısına bağlanılıyor…';box.innerHTML='<div class="empty">Gerçek fikstür verileri yükleniyor…</div>';
  try{
@@ -161,7 +171,7 @@ async function loadFixtures(){
  }catch(err){
   let cached=null;try{cached=JSON.parse(localStorage.getItem('iddaa-analiz-fixtures-cache-v1')||'null');}catch{}
   if(cached&&cached.date===date&&Array.isArray(cached.fixtures)&&cached.fixtures.length){
-   fixtureCache=cached.fixtures;oddsCursor=0;activeLeague='all';
+   fixtureCache=cached.fixtures;oddsPage=1;oddsTotalPages=1;activeLeague='all';
    const leagueSelect=document.getElementById('leagueFilter');
    leagueSelect.innerHTML='<option value="all">Önbellekteki tüm ligler ('+fixtureCache.length+')</option>'+[...new Set(fixtureCache.map(m=>m.league))].sort((a,b)=>a.localeCompare(b,'tr')).map(l=>'<option value="'+escapeHTML(l)+'">'+escapeHTML(l)+'</option>').join('');
    status.textContent='ÖNBELLEK · Sağlayıcıya ulaşılamadı · Son başarılı kayıt: '+new Date(cached.savedAt||Date.now()).toLocaleTimeString('tr-TR');
@@ -174,7 +184,7 @@ async function loadFixtures(){
   }
  }
 }
-document.getElementById('fixtureDate').addEventListener('change',loadFixtures);document.getElementById('loadMoreOdds').addEventListener('click',()=>loadOddsForFixtures(fixtureCache));document.getElementById('refreshFixtures').addEventListener('click',loadFixtures);loadFixtures();
+document.getElementById('fixtureDate').addEventListener('change',loadFixtures);document.getElementById('loadMoreOdds').addEventListener('click',()=>loadOddsForFixtures(fixtureCache,true));document.getElementById('refreshFixtures').addEventListener('click',loadFixtures);loadFixtures();
 const ARCHIVE_KEY='iddaa-analiz-archive-v1';
 let archiveItems=[];
 try{archiveItems=JSON.parse(localStorage.getItem(ARCHIVE_KEY)||'[]');if(!Array.isArray(archiveItems))archiveItems=[];}catch{archiveItems=[];}
