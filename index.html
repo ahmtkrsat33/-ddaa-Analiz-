@@ -185,7 +185,7 @@ async function loadFixtures(){
   }
  }
 }
-document.getElementById('fixtureDate').addEventListener('change',loadFixtures);document.getElementById('loadMoreOdds').addEventListener('click',()=>loadOddsForFixtures(fixtureCache,true));document.getElementById('refreshFixtures').addEventListener('click',()=>{oddsQuotaBlocked=false;loadFixtures();});loadFixtures();
+document.getElementById('fixtureDate').addEventListener('change',loadFixtures);document.getElementById('loadMoreOdds').addEventListener('click',()=>loadOddsForFixtures(fixtureCache,true));document.getElementById('refreshFixtures').addEventListener('click',()=>{oddsQuotaBlocked=false;Object.keys(oddsCache).forEach(k=>{if(oddsCache[k]?.note)delete oddsCache[k];});loadFixtures();});loadFixtures();
 const ARCHIVE_KEY='iddaa-analiz-archive-v1';
 let archiveItems=[];
 try{archiveItems=JSON.parse(localStorage.getItem(ARCHIVE_KEY)||'[]');if(!Array.isArray(archiveItems))archiveItems=[];}catch{archiveItems=[];}
