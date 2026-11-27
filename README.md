@@ -4,12 +4,11 @@ Türkçe, mobil uyumlu futbol istatistik ve maç analiz paneli.
 
 ## Mevcut özellikler
 - Koyu temalı, mobil uyumlu analiz arayüzü
-- Günün En Güçlü 5 alanı (şimdilik yalnızca örnek arayüz verisi)
 - Kupon taslağı: toplam oran ve olası brüt dönüş hesabı
 - Beklenen değer (EV), adil oran ve ima edilen olasılık hesaplayıcısı
 - API-Football için sunucu taraflı günlük fikstür endpointi
 - Premium maç kartları: lig, başlama saati, canlı dakika, skor ve 1-X-2 oran alanları
-- API-Football maç oranı endpointi; 1-X-2, 2.5 gol alt/üst, karşılıklı gol ve çifte şans piyasaları (sağlayıcı kapsamına bağlı)
+- API-Football maç oranı endpointi; ilk 8 maç için oranlar otomatik sorgulanır, sonraki maçlar kullanıcı isteğiyle 8’li gruplar halinde yüklenir; 1-X-2, 2.5 gol alt/üst, karşılıklı gol ve çifte şans piyasaları (sağlayıcı kapsamına bağlı)
 - Tahmin arşivi: gerçek oranlı maç seçimlerini tarayıcıda saklama
 - Sonuç takibi: API-Football tamamlandı durumunu ve skorunu doğruladığında seçimleri doğru/yanlış olarak sonuçlandırma
 - API anahtarı yoksa canlı veri olmadığını açıkça belirten durum ekranı
@@ -20,10 +19,10 @@ Türkçe, mobil uyumlu futbol istatistik ve maç analiz paneli.
 3. `API_FOOTBALL_KEY` adında değişken oluştur ve anahtarı değer olarak gir.
 4. Production ortamını seçip kaydet; ardından yeni deployment oluştur veya `main` dalına yeni commit gönder.
 
-API anahtarı yalnızca sunucu tarafındaki `/api/fixtures` fonksiyonunda kullanılır; tarayıcıya gönderilmez. Endpoint `date=YYYY-MM-DD` parametresi kabul eder ve saatleri Europe/Istanbul zaman diliminde ister. Yanıtlar kısa süreli önbelleğe alınır.
+API anahtarı yalnızca sunucu tarafındaki API fonksiyonlarında kullanılır; tarayıcıya gönderilmez. Endpoint `date=YYYY-MM-DD` parametresi kabul eder ve saatleri Europe/Istanbul zaman diliminde ister. Yanıtlar kısa süreli önbelleğe alınır.
 
 ## Önemli veri notu
-Canlı fikstür API anahtarı ve sağlayıcı paket kapsamı gerektirir. Liglerin veri kapsamı değişebilir. Oran kapsamı maç ve lig bazında değişebilir. Arşiv şu an tarayıcıya özeldir; farklı cihazlar arasında senkronize edilmez. Sonuçlar yalnızca sağlayıcı tamamlanmış maç ve skor döndürdüğünde kesinleştirilir. Günün 5 seçeneği alanındaki yüzdeler ve oranlar örnek veridir; gerçek tahmin veya bahis önerisi değildir.
+Canlı fikstür API anahtarı ve sağlayıcı paket kapsamı gerektirir. Liglerin veri kapsamı değişebilir. Oran kapsamı maç ve lig bazında değişebilir. Arşiv şu an tarayıcıya özeldir; farklı cihazlar arasında senkronize edilmez. Sonuçlar yalnızca sağlayıcı tamamlanmış maç ve skor döndürdüğünde kesinleştirilir. Demo maç, oran ve tahmin verileri kaldırılmıştır. Uygulama yalnızca sağlayıcıdan dönen gerçek fikstür ve oranları gösterir; veri yoksa bunu açıkça belirtir.
 
 ## Yol haritası
 1. API-Football anahtarıyla fikstürü etkinleştirmek ve lig kapsamını doğrulamak
@@ -33,3 +32,8 @@ Canlı fikstür API anahtarı ve sağlayıcı paket kapsamı gerektirir. Ligleri
 5. Sonuç takibi ve geçmiş performans raporu
 
 Tahminler olasılıksaldır; kesin kazanç veya garanti vaat edilmez. Sorumlu karar ver.
+
+
+## Kota ve kesinti davranışı
+
+API-Football yanıtı kota veya plan sınırı hatası verirse uygulama bunu gerçek veri eksikliği olarak ayırt eder; sahte oran veya maç üretmez. Başarıyla alınan günlük fikstür aynı tarayıcıda yerel önbelleğe yazılır ve sağlayıcı geçici olarak yanıt vermezse son kayıtlı gerçek fikstür gösterilebilir. Oran kapsamı maç ve lig bazında değişebilir.
