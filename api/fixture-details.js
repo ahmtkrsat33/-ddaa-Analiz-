@@ -5,19 +5,20 @@ async function provider(path, key) {
     headers: { "x-apisports-key": key },
     signal: AbortSignal.timeout(12000)
   });
-  if (!response.ok) throw new Error("PROVIDER_ERROR");
   const data = await response.json();
-  if (data.errors && Object.keys(data.errors).length) throw new Error("PROVIDER_RESPONSE_ERROR");
+  if (!response.ok || (data.errors && Object.keys(data.errors).length)) {
+    const providerMessage = data.errors ? JSON.stringify(data.errors) : "HTTP " + response.status;
+    throw new Error("API_FOOTBALL: " + providerMessage.slice(0, 300));
+  }
   return data.response || [];
 }
 
 function summarizeTeam(fixtures, teamId) {
   const rows = fixtures.map((x) => {
-    const isHome = x.teams.home.id === teamId;
+    const isHome = Number(x.teams.home.id) === Number(teamId);
     const scored = isHome ? x.goals.home : x.goals.away;
     const conceded = isHome ? x.goals.away : x.goals.home;
-    let result = "D";
-    if (scored !== null && conceded !== null) result = scored > conceded ? "W" : scored < conceded ? "L" : "D";
+    const result = scored === null || conceded === null ? "-" : scored > conceded ? "G" : scored < conceded ? "M" : "B";
     return {
       date: x.fixture.date,
       opponent: isHome ? x.teams.away.name : x.teams.home.name,
@@ -29,18 +30,24 @@ function summarizeTeam(fixtures, teamId) {
   });
   const played = rows.filter((x) => x.scored !== null && x.conceded !== null);
   const n = played.length || 1;
+  const goalsFor = played.reduce((s, x) => s + x.scored, 0);
+  const goalsAgainst = played.reduce((s, x) => s + x.conceded, 0);
   return {
     played: played.length,
     form: played.map((x) => x.result).join(" "),
-    wins: played.filter((x) => x.result === "W").length,
-    draws: played.filter((x) => x.result === "D").length,
-    losses: played.filter((x) => x.result === "L").length,
-    goalsFor: played.reduce((s, x) => s + x.scored, 0),
-    goalsAgainst: played.reduce((s, x) => s + x.conceded, 0),
-    avgGoalsFor: Number((played.reduce((s, x) => s + x.scored, 0) / n).toFixed(2)),
-    avgGoalsAgainst: Number((played.reduce((s, x) => s + x.conceded, 0) / n).toFixed(2)),
+    wins: played.filter((x) => x.result === "G").length,
+    draws: played.filter((x) => x.result === "B").length,
+    losses: played.filter((x) => x.result === "M").length,
+    goalsFor,
+    goalsAgainst,
+    avgGoalsFor: Number((goalsFor / n).toFixed(2)),
+    avgGoalsAgainst: Number((goalsAgainst / n).toFixed(2)),
     recent: rows
   };
+}
+
+function emptyForm() {
+  return { played: 0, form: "", wins: 0, draws: 0, losses: 0, goalsFor: 0, goalsAgainst: 0, avgGoalsFor: 0, avgGoalsAgainst: 0, recent: [] };
 }
 
 module.exports = async function handler(req, res) {
@@ -53,7 +60,7 @@ module.exports = async function handler(req, res) {
   const key = process.env.API_FOOTBALL_KEY;
   if (!key) return res.status(503).json({ error: "PROVIDER_NOT_CONFIGURED", message: "API_FOOTBALL_KEY ayarlanmamış." });
   const id = String(req.query.id || "");
-  if (!/^\d+$/.test(id)) return res.status(400).json({ error: "INVALID_FIXTURE_ID", message: "Geçerli bir maç numarası gerekli." });
+  if (!/^\\d+$/.test(id)) return res.status(400).json({ error: "INVALID_FIXTURE_ID", message: "Geçerli bir maç numarası gerekli." });
 
   try {
     const found = await provider("/fixtures?id=" + encodeURIComponent(id), key);
@@ -61,10 +68,18 @@ module.exports = async function handler(req, res) {
     const match = found[0];
     const homeId = match.teams.home.id;
     const awayId = match.teams.away.id;
-    const [homeRecent, awayRecent] = await Promise.all([
-      provider("/fixtures?team=" + homeId + "&last=5", key),
-      provider("/fixtures?team=" + awayId + "&last=5", key)
+    const season = match.league.season;
+    const homePath = "/fixtures?team=" + homeId + "&last=5" + (season ? "&season=" + season : "");
+    const awayPath = "/fixtures?team=" + awayId + "&last=5" + (season ? "&season=" + season : "");
+    const recentResults = await Promise.allSettled([
+      provider(homePath, key),
+      provider(awayPath, key)
     ]);
+    const homeRecent = recentResults[0].status === "fulfilled" ? recentResults[0].value : [];
+    const awayRecent = recentResults[1].status === "fulfilled" ? recentResults[1].value : [];
+    if (recentResults.some(x => x.status === "rejected")) {
+      console.error("Recent team form unavailable", recentResults.filter(x => x.status === "rejected").map(x => String(x.reason && x.reason.message || "provider error")));
+    }
     return res.status(200).json({
       provider: "API-Football",
       fetchedAt: new Date().toISOString(),
@@ -83,15 +98,17 @@ module.exports = async function handler(req, res) {
         halftime: match.score ? match.score.halftime : null
       },
       form: {
-        home: summarizeTeam(homeRecent, homeId),
-        away: summarizeTeam(awayRecent, awayId)
+        home: homeRecent.length ? summarizeTeam(homeRecent, homeId) : emptyForm(),
+        away: awayRecent.length ? summarizeTeam(awayRecent, awayId) : emptyForm()
       },
-      sampleNote: "Son 5 sağlayıcı kaydı; eksik veya ertelenmiş maçlar nedeniyle oynanan maç sayısı 5'ten az olabilir."
+      formAvailable: Boolean(homeRecent.length || awayRecent.length),
+      sampleNote: "Form verileri API-Football son 5 kayıt sorgusundan alınır. Sağlayıcı kapsamı sınırlıysa form bölümü boş kalabilir."
     });
   } catch (error) {
+    console.error("Fixture details failed", String(error && error.message || "unknown error"));
     return res.status(502).json({
       error: "DETAILS_UNAVAILABLE",
-      message: "Maç detayları şu anda alınamıyor. Biraz sonra tekrar deneyin."
+      message: "Maç bilgisi sağlayıcıdan alınamadı. Lütfen biraz sonra tekrar deneyin."
     });
   }
 };
