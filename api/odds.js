@@ -10,11 +10,11 @@ async function get(path,key){
 }
 function numOdd(v){const n=Number(v);return Number.isFinite(n)&&n>1?n:null;}
 function normalize(rows){
- const markets={matchResult:{home:null,draw:null,away:null},overUnder25:{over:null,under:null},bothTeamsScore:{yes:null,no:null},doubleChance:{homeDraw:null,homeAway:null,drawAway:null}},books={};
+ const markets={matchResult:{home:null,draw:null,away:null},overUnder15:{over:null,under:null},overUnder25:{over:null,under:null},overUnder35:{over:null,under:null},bothTeamsScore:{yes:null,no:null},doubleChance:{homeDraw:null,homeAway:null,drawAway:null}},books={};
  const put=(market,side,odd,book)=>{const n=numOdd(odd);if(n&&(!markets[market][side]||n>markets[market][side])){markets[market][side]=n;books[market+":"+side]=book||"";}};
  for(const row of rows){const bks=row.bookmakers||[];for(const src of bks.map(b=>({name:b.name,bets:b.bets||[]})))for(const bet of src.bets||[]){const name=String(bet.name||"").toLowerCase();for(const v of bet.values||[]){const label=String(v.value||v.name||"").toLowerCase().replace(/[_-]/g," ").trim();
   if(name.includes("match winner")||name.includes("1x2")||name==="winner"){if(["home","1","team 1"].includes(label))put("matchResult","home",v.odd,src.name);if(["draw","x"].includes(label))put("matchResult","draw",v.odd,src.name);if(["away","2","team 2"].includes(label))put("matchResult","away",v.odd,src.name);}
-  if(name.includes("over/under")||name.includes("goals over")||name.includes("total goals")){if(/over 2[.,]5/.test(label))put("overUnder25","over",v.odd,src.name);if(/under 2[.,]5/.test(label))put("overUnder25","under",v.odd,src.name);}
+  if(name.includes("over/under")||name.includes("goals over")||name.includes("total goals")){const ou=label.match(/^(over|under)\\s+([0-9]+[.,]5)$/);if(ou){const marketKey="overUnder"+ou[2].replace(/[.,]/,"");if(markets[marketKey])put(marketKey,ou[1],v.odd,src.name);}}
   if(name.includes("both teams")||name.includes("both team to score")||name==="btts"){if(["yes","y","both teams to score - yes"].includes(label))put("bothTeamsScore","yes",v.odd,src.name);if(["no","n","both teams to score - no"].includes(label))put("bothTeamsScore","no",v.odd,src.name);}
   if(name.includes("double chance")){if(["home/draw","home or draw","1x"].includes(label))put("doubleChance","homeDraw",v.odd,src.name);if(["home/away","home or away","12"].includes(label))put("doubleChance","homeAway",v.odd,src.name);if(["draw/away","draw or away","x2"].includes(label))put("doubleChance","drawAway",v.odd,src.name);}
  }}}
