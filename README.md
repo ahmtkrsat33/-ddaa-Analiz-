@@ -8,6 +8,8 @@ Türkçe, mobil uyumlu futbol istatistik ve maç analiz paneli.
 - Kupon taslağı: toplam oran ve olası brüt dönüş hesabı
 - Beklenen değer (EV), adil oran ve ima edilen olasılık hesaplayıcısı
 - API-Football için sunucu taraflı günlük fikstür endpointi
+- Premium maç kartları: lig, başlama saati, canlı dakika, skor ve 1-X-2 oran alanları
+- API-Football maç oranı endpointi; sağlayıcı oran vermediğinde boş değer gösterir
 - API anahtarı yoksa canlı veri olmadığını açıkça belirten durum ekranı
 
 ## Canlı fikstürü etkinleştirme
