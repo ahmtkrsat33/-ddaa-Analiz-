@@ -142,6 +142,7 @@ async function loadOddsForFixtures(items,nextPage=false){
   }
   try{localStorage.setItem(ODDS_CACHE_KEY,JSON.stringify({date:CACHE_DATE(),savedAt:Date.now(),data:oddsCache,page:oddsPage,pages:oddsTotalPages}));}catch{}
  }catch(error){
+  if(nextPage)oddsPage=Math.max(1,oddsPage-1);
   document.getElementById('fixtureStatus').textContent='Oran verisi alınamadı: '+error.message;
  }
  if(more){more.disabled=false;more.textContent=oddsQuotaBlocked?'Oran kotası dolu':oddsPage<oddsTotalPages?'Diğer oran sayfasını yükle':'Oran sayfaları tamamlandı';more.style.display=!oddsQuotaBlocked&&oddsPage<oddsTotalPages?'inline-block':'none';}
@@ -184,7 +185,7 @@ async function loadFixtures(){
   }
  }
 }
-document.getElementById('fixtureDate').addEventListener('change',loadFixtures);document.getElementById('loadMoreOdds').addEventListener('click',()=>loadOddsForFixtures(fixtureCache,true));document.getElementById('refreshFixtures').addEventListener('click',loadFixtures);loadFixtures();
+document.getElementById('fixtureDate').addEventListener('change',loadFixtures);document.getElementById('loadMoreOdds').addEventListener('click',()=>loadOddsForFixtures(fixtureCache,true));document.getElementById('refreshFixtures').addEventListener('click',()=>{oddsQuotaBlocked=false;loadFixtures();});loadFixtures();
 const ARCHIVE_KEY='iddaa-analiz-archive-v1';
 let archiveItems=[];
 try{archiveItems=JSON.parse(localStorage.getItem(ARCHIVE_KEY)||'[]');if(!Array.isArray(archiveItems))archiveItems=[];}catch{archiveItems=[];}
