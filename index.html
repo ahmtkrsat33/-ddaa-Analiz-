@@ -153,8 +153,8 @@ document.getElementById('leagueFilter').addEventListener('change',e=>{activeLeag
 document.getElementById('search').addEventListener('input',renderFixtureRows);
 async function loadFixtures(){
  const box=document.getElementById('matches'),status=document.getElementById('fixtureStatus');
- Object.keys(oddsCache).forEach(k=>{if(oddsCache[k]?.note)delete oddsCache[k];});oddsQuotaBlocked=false;oddsPage=1;oddsTotalPages=1;
  const date=document.getElementById('fixtureDate').value||new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  if(date!==activeOddsDate){Object.keys(oddsCache).forEach(k=>delete oddsCache[k]);activeOddsDate=date;oddsQuotaBlocked=false;oddsPage=1;oddsTotalPages=1;}
  status.textContent='Fikstür sağlayıcısına bağlanılıyor…';box.innerHTML='<div class="empty">Gerçek fikstür verileri yükleniyor…</div>';
  try{
   const res=await fetch('/api/fixtures?date='+date);const data=await res.json();
