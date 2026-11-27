@@ -23,7 +23,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
 .fixture-card:hover{border-color:#42634f;transform:translateY(-1px)}
 .fixture-league{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 13px;background:#172337;border-bottom:1px solid #26364c;color:#9eacc0;font-size:10px}
 .fixture-league strong{color:#dce7f5;font-size:11px}
-.fixture-main{display:grid;grid-template-columns:74px minmax(0,1fr) 190px;align-items:center;gap:12px;padding:13px}
+.fixture-main{display:grid;grid-template-columns:74px minmax(0,1fr) 50px 190px;align-items:center;gap:12px;padding:13px}
 .fixture-clock{border-right:1px solid #29374b;padding-right:10px;text-align:center}
 .fixture-clock strong{font-size:16px;display:block;letter-spacing:.3px}
 .fixture-clock small{display:block;color:var(--muted);font-size:9px;margin-top:3px}
@@ -119,8 +119,9 @@ function renderFixtureRows(){
  }).join('')+'</div>';
 }
 async function loadOddsForFixtures(items){
- const targets=items.filter(m=>!oddsCache[m.id]).slice(0,10);
+ const targets=items.filter(m=>!oddsCache[m.id]).slice(0,8);
  await Promise.all(targets.map(async m=>{
+  oddsCache[m.id]={loading:true};
   try{const r=await fetch('/api/odds?id='+encodeURIComponent(m.id));const d=await r.json();if(r.ok&&d.odds)oddsCache[m.id]=d.odds;else oddsCache[m.id]={matchResult:{home:null,draw:null,away:null},bookmaker:null};}
   catch{oddsCache[m.id]={matchResult:{home:null,draw:null,away:null},bookmaker:null};}
  }));
@@ -142,5 +143,5 @@ document.getElementById('clearCoupon').addEventListener('click',()=>{coupon=[];r
 document.getElementById('stake').addEventListener('input',updateReturn);
 function calculateEV(){const p=Math.min(99,Math.max(1,Number(document.getElementById('probInput').value)||1))/100;const o=Math.max(1.01,Number(document.getElementById('oddInput').value)||1.01);const ev=(p*o-1)*100;document.getElementById('evResult').textContent=(ev>=0?'+':'')+ev.toFixed(1)+'% EV';document.getElementById('evResult').style.color=ev>=0?'var(--green)':'var(--red)';document.getElementById('fairOdd').textContent='Adil oran: '+(1/p).toFixed(2)+' · İma edilen olasılık: '+(100/o).toFixed(1)+'%';}
 ['probInput','oddInput'].forEach(id=>document.getElementById(id).addEventListener('input',calculateEV));calculateEV();renderCoupon();
-document.getElementById('search').addEventListener('input',e=>{const q=e.target.value.toLocaleLowerCase('tr');document.querySelectorAll('#matches .match').forEach(el=>el.style.display=el.innerText.toLocaleLowerCase('tr').includes(q)?'grid':'none')});
+
 </script></body></html>
