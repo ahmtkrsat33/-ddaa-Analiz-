@@ -17,7 +17,7 @@ function normalize(rows){
   if(name.includes("over/under")||name.includes("goals over")||name.includes("total goals")){if(/over 2[.,]5/.test(label))put("overUnder25","over",v.odd,src.name);if(/under 2[.,]5/.test(label))put("overUnder25","under",v.odd,src.name);}
   if(name.includes("both teams")||name.includes("both team to score")||name==="btts"){if(["yes","y","both teams to score - yes"].includes(label))put("bothTeamsScore","yes",v.odd,src.name);if(["no","n","both teams to score - no"].includes(label))put("bothTeamsScore","no",v.odd,src.name);}
   if(name.includes("double chance")){if(["home/draw","home or draw","1x"].includes(label))put("doubleChance","homeDraw",v.odd,src.name);if(["home/away","home or away","12"].includes(label))put("doubleChance","homeAway",v.odd,src.name);if(["draw/away","draw or away","x2"].includes(label))put("doubleChance","drawAway",v.odd,src.name);}
- }}
+ }}}
  return Object.values(markets).some(g=>Object.values(g).some(Boolean))?{...markets,bookmakers:books,bookmaker:"API-Football"}:null;
 }
 module.exports=async function handler(req,res){
