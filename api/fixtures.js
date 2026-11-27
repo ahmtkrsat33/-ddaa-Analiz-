@@ -41,10 +41,8 @@ module.exports = async function handler(req, res) {
 
     const payload = await response.json();
     if (payload.errors && Object.keys(payload.errors).length) {
-      return res.status(502).json({
-        error: "PROVIDER_RESPONSE_ERROR",
-        message: "Veri sağlayıcısı isteği kabul etmedi. API anahtarı ve paket kapsamını kontrol edin."
-      });
+      console.error("API-Football fixtures error keys", Object.keys(payload.errors || {}));
+      return res.status(502).json({error:"PROVIDER_RESPONSE_ERROR",message:"Futbol veri sağlayıcısı isteği reddetti. API anahtarı, paket kapsamı veya istek kotası kontrol edilmeli.",providerErrorKeys:Object.keys(payload.errors||{})});
     }
 
     const finishedStatuses = new Set(["FT", "AET", "PEN", "AWD", "WO"]);
