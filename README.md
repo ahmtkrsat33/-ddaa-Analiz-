@@ -12,6 +12,7 @@ Türkçe, mobil uyumlu futbol istatistik ve maç analiz paneli.
 - Tahmin arşivi: gerçek oranlı maç seçimlerini tarayıcıda saklama
 - Sonuç takibi: API-Football tamamlandı durumunu ve skorunu doğruladığında seçimleri doğru/yanlış olarak sonuçlandırma
 - API anahtarı yoksa canlı veri olmadığını açıkça belirten durum ekranı
+- Oran sorgularında kontrollü sıralı istek, kota hatasında otomatik durdurma ve tarayıcı önbelleği
 
 ## Canlı fikstürü etkinleştirme
 1. API-Football hesabı açıp API anahtarı al: https://www.api-football.com/pricing/
@@ -37,3 +38,6 @@ Tahminler olasılıksaldır; kesin kazanç veya garanti vaat edilmez. Sorumlu ka
 ## Kota ve kesinti davranışı
 
 API-Football yanıtı kota veya plan sınırı hatası verirse uygulama bunu gerçek veri eksikliği olarak ayırt eder; sahte oran veya maç üretmez. Başarıyla alınan günlük fikstür aynı tarayıcıda yerel önbelleğe yazılır ve sağlayıcı geçici olarak yanıt vermezse son kayıtlı gerçek fikstür gösterilebilir. Oran kapsamı maç ve lig bazında değişebilir.
+
+
+Oran sorguları artık aynı anda toplu şekilde gönderilmez; küçük gruplar halinde sıralı çalışır. Sağlayıcı `requests` kota hatası döndürürse yeni oran istekleri durdurulur ve arayüzde gerçek durum gösterilir. Kota doluyken oran üretilemez; kullanıcıya sahte değer gösterilmez.
