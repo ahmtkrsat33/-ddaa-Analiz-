@@ -18,7 +18,7 @@ function summarizeTeam(fixtures, teamId) {
     const isHome = Number(x.teams.home.id) === Number(teamId);
     const scored = isHome ? x.goals.home : x.goals.away;
     const conceded = isHome ? x.goals.away : x.goals.home;
-    const result = scored === null || conceded === null ? "-" : scored > conceded ? "G" : scored < conceded ? "M" : "B";
+    const result = scored === null || conceded === null ? "-" : scored > conceded ? "W" : scored < conceded ? "L" : "D";
     return {
       date: x.fixture.date,
       opponent: isHome ? x.teams.away.name : x.teams.home.name,
@@ -35,9 +35,9 @@ function summarizeTeam(fixtures, teamId) {
   return {
     played: played.length,
     form: played.map((x) => x.result).join(" "),
-    wins: played.filter((x) => x.result === "G").length,
-    draws: played.filter((x) => x.result === "B").length,
-    losses: played.filter((x) => x.result === "M").length,
+    wins: played.filter((x) => x.result === "W").length,
+    draws: played.filter((x) => x.result === "D").length,
+    losses: played.filter((x) => x.result === "L").length,
     goalsFor,
     goalsAgainst,
     avgGoalsFor: Number((goalsFor / n).toFixed(2)),
