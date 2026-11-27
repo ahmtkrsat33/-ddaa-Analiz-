@@ -133,6 +133,7 @@ document.getElementById('leagueFilter').addEventListener('change',e=>{activeLeag
 document.getElementById('search').addEventListener('input',renderFixtureRows);
 async function loadFixtures(){
  const box=document.getElementById('matches'),status=document.getElementById('fixtureStatus');
+ Object.keys(oddsCache).forEach(k=>{if(oddsCache[k]?.note)delete oddsCache[k];});
  const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  status.textContent='Fikstür sağlayıcısına bağlanılıyor…';box.innerHTML='<div class="empty">Gerçek fikstür verileri yükleniyor…</div>';
  try{
