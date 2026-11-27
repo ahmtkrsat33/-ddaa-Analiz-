@@ -2,7 +2,7 @@ const BASE = "https://v3.football.api-sports.io";
 async function get(path,key){
  const response=await fetch(BASE+path,{headers:{"x-apisports-key":key},signal:AbortSignal.timeout(10000)});
  const data=await response.json();
- if(!response.ok||(data.errors&&Object.keys(data.errors).length))throw new Error("ODDS_PROVIDER_ERROR");
+ if(!response.ok||(data.errors&&Object.keys(data.errors).length))return [];
  return data.response||[];
 }
 function numOdd(v){const n=Number(v);return Number.isFinite(n)&&n>1?n:null;}
@@ -39,9 +39,9 @@ module.exports=async function handler(req,res){
   let odds=normalize(rows);
   let source="prematch";
   if(!odds){rows=await get("/odds/live?fixture="+encodeURIComponent(id),key);odds=normalize(rows);source="live";}
-  return res.status(200).json({fixtureId:id,source,odds,fetchedAt:new Date().toISOString()});
+  return res.status(200).json({fixtureId:id,source,odds,fetchedAt:new Date().toISOString(),note:odds?null:"Bu karşılaşma için sağlayıcıdan oran verisi dönmedi."});
  }catch(error){
   console.error("Odds lookup failed",String(error&&error.message||"provider error").slice(0,180));
-  return res.status(502).json({error:"ODDS_UNAVAILABLE",message:"Oran verisi şu anda alınamıyor."});
+  return res.status(200).json({fixtureId:id,odds:null,note:"Oran verisi şu anda alınamıyor.",fetchedAt:new Date().toISOString()});
  }
 };
