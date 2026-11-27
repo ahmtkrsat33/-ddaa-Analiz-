@@ -47,7 +47,11 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    const fixtures = (payload.response || []).map((item) => ({
+    const finishedStatuses = new Set(["FT", "AET", "PEN", "AWD", "WO"]);
+    const fixtures = (payload.response || []).filter((item) => {
+      const status = item.fixture && item.fixture.status ? String(item.fixture.status.short || "").toUpperCase() : "";
+      return !finishedStatuses.has(status);
+    }).map((item) => ({
       id: item.fixture && item.fixture.id,
       date: item.fixture && item.fixture.date,
       status: item.fixture && item.fixture.status ? item.fixture.status.short : "—",
