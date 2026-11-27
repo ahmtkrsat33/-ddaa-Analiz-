@@ -4,7 +4,7 @@ async function get(path,key){
  let data;try{data=await response.json();}catch{return {rows:[],error:"INVALID_PROVIDER_RESPONSE"};}
  if(!response.ok||(data.errors&&Object.keys(data.errors).length)){
   const keys=Object.keys(data.errors||{});console.error("API-Football odds provider error",response.status,keys.join(","));
-  return {rows:[],error:keys.length?keys.join(","):"HTTP_"+response.status};
+  return {rows:[],error:keys.includes("requests")?"REQUEST_QUOTA_EXCEEDED":keys.length?keys.join(","):"HTTP_"+response.status};
  }
  return {rows:data.response||[],error:null};
 }
@@ -29,7 +29,7 @@ module.exports=async function handler(req,res){
  const key=process.env.API_FOOTBALL_KEY;if(!key)return res.status(503).json({error:"PROVIDER_NOT_CONFIGURED",note:"Oran sağlayıcısı yapılandırılmamış."});
  try{const pre=await get("/odds?fixture="+encodeURIComponent(id),key);let odds=normalize(pre.rows),providerError=pre.error,source="prematch";
   if(!odds&&!providerError){const live=await get("/odds/live?fixture="+encodeURIComponent(id),key);odds=normalize(live.rows);providerError=live.error;source="live";}
-  if(providerError)return res.status(200).json({fixtureId:id,odds:null,providerError,note:"Oran sağlayıcısı isteği reddetti veya kota/paket sınırı oluştu. Biraz sonra yeniden deneyin.",fetchedAt:new Date().toISOString()});
+  if(providerError)return res.status(200).json({fixtureId:id,odds:null,providerError,quotaExceeded:providerError==="REQUEST_QUOTA_EXCEEDED",note:providerError==="REQUEST_QUOTA_EXCEEDED"?"API-Football istek kotası dolu. Kota yenilenmeden gerçek oran alınamaz.": "Bu maç için oran sağlayıcısı veri döndürmedi veya paket kapsamı sınırlı.",fetchedAt:new Date().toISOString()});
   return res.status(200).json({fixtureId:id,source,odds,fetchedAt:new Date().toISOString(),note:odds?null:"Sağlayıcı bu karşılaşma için henüz oran yayımlamamış."});
  }catch(error){console.error("Odds lookup failed",String(error?.message||"provider error").slice(0,160));return res.status(200).json({fixtureId:id,odds:null,providerError:"UPSTREAM_UNAVAILABLE",note:"Oran sağlayıcısına şu anda ulaşılamıyor.",fetchedAt:new Date().toISOString()});}
 };
