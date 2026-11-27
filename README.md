@@ -8,7 +8,7 @@ Türkçe, mobil uyumlu futbol istatistik ve maç analiz paneli.
 - Beklenen değer (EV), adil oran ve ima edilen olasılık hesaplayıcısı
 - API-Football için sunucu taraflı günlük fikstür endpointi
 - Premium maç kartları: lig, başlama saati, canlı dakika, skor ve 1-X-2 oran alanları
-- API-Football maç oranları tarih bazında sayfalı toplu sorguyla alınır; 1-X-2, 2.5 gol alt/üst, karşılıklı gol ve çifte şans piyasaları (sağlayıcı kapsamına bağlı)
+- API-Football maç oranları tarih bazında sayfalı toplu sorguyla alınır; 1-X-2, 1.5/2.5/3.5 gol alt/üst, karşılıklı gol ve çifte şans piyasaları (sağlayıcı kapsamına bağlı)
 - Oranlar üç saatlik önbellekte tutulur; sayfalar kullanıcı isteğiyle yüklenir
 - Tahmin arşivi: gerçek oranlı maç seçimlerini tarayıcıda saklama
 - Sonuç takibi: API-Football tamamlandı durumunu ve skorunu doğruladığında seçimleri doğru/yanlış olarak sonuçlandırma
